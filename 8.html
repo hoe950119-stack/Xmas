@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #060a15;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; }
+
+    /* 開場封面頁 */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 35%, #192a56 0%, #090e1d 70%, #040710 100%);
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+    }
+    .intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .intro-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 36px 26px;
+      border-radius: 26px;
+      text-align: center;
+      background: rgba(15, 24, 48, 0.82);
+      border: 1.5px solid rgba(255, 215, 110, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(255, 200, 90, 0.16);
+      backdrop-filter: blur(10px);
+    }
+    .intro-icon {
+      font-size: 52px;
+      margin-bottom: 12px;
+      animation: floatIcon 2.4s ease-in-out infinite;
+    }
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .intro-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fff4cc;
+      text-shadow: 0 0 18px rgba(255, 205, 100, 0.5);
+    }
+    .intro-sub {
+      margin-top: 12px;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: #d8e2f3;
+    }
+    .start-btn {
+      margin-top: 26px;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e63946 0%, #b5172c 100%);
+      color: #fff9e6;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(230, 57, 70, 0.5), 0 0 0 2px rgba(255, 215, 110, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .start-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 14px 34px rgba(230, 57, 70, 0.65), 0 0 0 2px rgba(255, 225, 130, 0.7);
+    }
+    .start-btn:active {
+      transform: scale(0.98);
+    }
+
+    .hud {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      text-align: center; pointer-events: none; z-index: 2; width: 92%;
+    }
+    .title {
+      font-size: clamp(22px, 3.6vw, 40px); font-weight: 700; letter-spacing: 0.14em;
+      color: #fff4cc; text-shadow: 0 0 22px rgba(255, 200, 90, 0.65), 0 4px 18px rgba(0, 0, 0, 0.85);
+    }
+    .gift-toast {
+      position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 4;
+      padding: 12px 22px; border-radius: 999px; border: 1px solid rgba(255, 215, 110, 0.65);
+      background: linear-gradient(135deg, rgba(168, 24, 42, 0.95), rgba(110, 12, 28, 0.98));
+      color: #fff6d6; font-size: 14px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .gift-toast.arrived {
+      box-shadow: 0 0 28px rgba(255, 215, 90, 0.9), 0 8px 28px rgba(0, 0, 0, 0.6);
+      transform: translateX(-50%) scale(1.06);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 10; background: rgba(4, 8, 18, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .voucher-card {
+      width: 100%; max-width: 410px; border-radius: 22px; padding: 24px 22px;
+      background: linear-gradient(160deg, #fffaf0 0%, #ffe8c2 100%); color: #2b1810;
+      text-align: center; border: 2px solid #d49b35; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+    .voucher-heading { font-size: 21px; font-weight: 800; color: #9b111e; }
+    .scratch-hint {
+      margin-top: 6px; font-size: 12.5px; color: #6b4423; font-weight: 600;
+    }
+    .scratch-box {
+      position: relative;
+      margin: 14px auto 0;
+      width: 100%;
+      height: 124px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px dashed #c9184a;
+      background: #fffdf9;
+      user-select: none;
+      touch-action: none;
+    }
+    .prize-underlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.55;
+      color: #1d2d44;
+      z-index: 1;
+    }
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: grab;
+    }
+    #scratchCanvas:active { cursor: grabbing; }
+    .voucher-actions {
+      margin-top: 18px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+    }
+    .btn-primary {
+      padding: 9px 18px; border: none; border-radius: 999px;
+      background: #c9184a; color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn-secondary {
+      padding: 9px 14px; border: 1px solid rgba(43, 24, 16, 0.25); border-radius: 999px;
+      background: rgba(255,255,255,0.65); color: #2b1810; font-size: 13px; cursor: pointer;
+    }
+    .audio-btn {
+      position: fixed; right: 22px; bottom: 22px; z-index: 4; padding: 10px 18px;
+      border-radius: 999px; border: 1px solid rgba(255, 224, 150, 0.42);
+      background: rgba(12, 20, 38, 0.85); color: #ffe8a3; font-size: 13px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- 開場互動封面 -->
+  <div class="intro-overlay" id="introOverlay">
+    <div class="intro-card">
+      <div class="intro-icon">🎄✉️</div>
+      <div class="intro-title">MERRY CHRISTMAS</div>
+      <div class="intro-sub">
+        有一份從德國出發、跨越 9,000 公里的聖誕祝福<br />
+        正準備飛向台灣送給妳
+      </div>
+      <button class="start-btn" id="startBtn">開啟聖誕驚喜 ✨</button>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="title">MERRY CHRISTMAS</div>
+  </div>
+
+  <button class="gift-toast" id="giftToast">🎁 妳的聖誕禮物已送達（點我拆開）</button>
+  <button class="audio-btn" id="audioBtn">❚❚ 暫停音樂</button>
+
+  <div class="modal-backdrop" id="voucherModal">
+    <div class="voucher-card">
+      <div class="voucher-heading">妳的聖誕禮物已送達</div>
+      <div class="scratch-hint" id="scratchHint">用手指或滑鼠刮開銀色塗層看看禮物是什麼！</div>
+      <div class="scratch-box" id="scratchBox">
+        <div class="prize-underlay">
+          <div>台南2天1夜小旅行</div>
+          <div style="color:#c9184a;font-size:16px;">等我回台灣兌換</div>
+        </div>
+        <canvas id="scratchCanvas"></canvas>
+      </div>
+      <div class="voucher-actions">
+        <button class="btn-secondary" id="revealAllBtn">一鍵刮開</button>
+        <button class="btn-primary" id="claimBtn">收下兌換券 ♥</button>
+        <button class="btn-secondary" id="closeModalBtn">先看畫面</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="scene"></canvas>
+
+  <script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const introOverlay = document.getElementById("introOverlay");
+    const startBtn = document.getElementById("startBtn");
+    const audioBtn = document.getElementById("audioBtn");
+    const giftToast = document.getElementById("giftToast");
+    const voucherModal = document.getElementById("voucherModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const claimBtn = document.getElementById("claimBtn");
+    const revealAllBtn = document.getElementById("revealAllBtn");
+    const scratchCanvas = document.getElementById("scratchCanvas");
+    const sctx = scratchCanvas.getContext("2d");
+    const scratchHint = document.getElementById("scratchHint");
+
+    let W = (canvas.width = window.innerWidth || 800);
+    let H = (canvas.height = window.innerHeight || 600);
+
+    window.addEventListener("resize", () => {
+      W = canvas.width = window.innerWidth || 800;
+      H = canvas.height = window.innerHeight || 600;
+    });
+
+    const stars = Array.from({ length: 110 }, (_, i) => ({
+      x: ((i * 197) % 1000) / 1000 * W,
+      y: ((i * 313) % 1000) / 1000 * (H * 0.58),
+      r: 0.8 + (i % 3) * 0.65,
+      phase: i * 0.53
+    }));
+
+    const flakes = Array.from({ length: 175 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 1.5 + Math.random() * 2.8,
+      vy: 0.8 + Math.random() * 1.7,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    const lanterns = Array.from({ length: 9 }, (_, i) => ({
+      xRatio: 0.12 + i * 0.095,
+      yOffset: (i % 3) * 42,
+      speed: 0.4 + (i % 3) * 0.15,
+      phase: i * 1.1
+    }));
+
+    let started = false;
+    let journey = 0;
+    let sleighTrail = [];
+
+    function lerp(a, b, t) {
+      return a + (b - a) * Math.max(0, Math.min(1, t));
+    }
+
+    function lerpColor(c1, c2, t) {
+      const k = Math.max(0, Math.min(1, t));
+      const r = Math.round(c1[0] + (c2[0] - c1[0]) * k);
+      const g = Math.round(c1[1] + (c2[1] - c1[1]) * k);
+      const b = Math.round(c1[2] + (c2[2] - c1[2]) * k);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function drawStarShape(cx, cy, outerR, innerR) {
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / 5;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < 5; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = "#ffe066";
+      ctx.shadowColor = "rgba(255, 215, 80, 0.95)";
+      ctx.shadowBlur = 20;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 精緻大聖誕樹
+    function drawRichChristmasTree(tx, groundY, scale, t, snowCap) {
+      ctx.save();
+      ctx.translate(tx, groundY);
+      ctx.scale(scale, scale);
+
+      const glow = ctx.createRadialGradient(0, -130, 10, 0, -130, 145);
+      glow.addColorStop(0, "rgba(255, 215, 110, 0.25)");
+      glow.addColorStop(1, "rgba(255, 215, 110, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, -130, 145, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#432818";
+      ctx.fillRect(-16, -38, 32, 38);
+
+      const tiers = [
+        [-240, -172, 54],
+        [-200, -128, 82],
+        [-156, -84, 108],
+        [-112, -44, 134],
+        [-70, -16, 158]
+      ];
+      tiers.forEach(([yTop, yBot, halfW]) => {
+        const grad = ctx.createLinearGradient(-halfW, yTop, halfW, yBot);
+        grad.addColorStop(0, "#24824e");
+        grad.addColorStop(0.55, "#155734");
+        grad.addColorStop(1, "#0b3620");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, yTop);
+        ctx.lineTo(-halfW, yBot);
+        ctx.lineTo(halfW, yBot);
+        ctx.closePath();
+        ctx.fill();
+
+        if (snowCap) {
+          ctx.strokeStyle = "rgba(235, 245, 255, 0.55)";
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+      });
+
+      ctx.strokeStyle = "rgba(255, 215, 102, 0.78)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const k = i / 40;
+        const gy = -225 + k * 202;
+        const gx = Math.sin(k * Math.PI * 4.5) * (16 + k * 124);
+        if (i === 0) ctx.moveTo(gx, gy);
+        else ctx.lineTo(gx, gy);
+      }
+      ctx.stroke();
+
+      const cols = ["#ff4d6d", "#ffd166", "#4cc9f0", "#ffffff", "#ff9e00"];
+      for (let i = 0; i < 34; i++) {
+        const k = 0.08 + (i / 34) * 0.88;
+        const ly = -232 + k * 210;
+        const lx = Math.sin(i * 2.2) * (14 + k * 128);
+        const blink = 0.55 + 0.45 * Math.sin(t * 4 + i);
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.globalAlpha = blink;
+        ctx.beginPath();
+        ctx.arc(lx, ly, i % 3 === 0 ? 4.8 : 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      drawStarShape(0, -246, 17, 7);
+
+      const boxes = [
+        { x: -64, w: 30, h: 22, c: "#d62828", r: "#ffd166" },
+        { x: -30, w: 26, h: 18, c: "#2a9d8f", r: "#ffffff" },
+        { x: 24, w: 32, h: 24, c: "#e76f51", r: "#ffd166" },
+        { x: 60, w: 24, h: 17, c: "#3a86ff", r: "#ffbe0b" }
+      ];
+      boxes.forEach((b) => {
+        ctx.fillStyle = b.c;
+        ctx.fillRect(b.x, -b.h, b.w, b.h);
+        ctx.fillStyle = b.r;
+        ctx.fillRect(b.x + b.w * 0.42, -b.h, b.w * 0.16, b.h);
+        ctx.fillRect(b.x, -b.h * 0.58, b.w, b.h * 0.16);
+      });
+
+      ctx.restore();
+    }
+
+    // 超顯眼、獨立廣場位置的德國國旗
+    function drawGermanFlag(fx, groundY, t) {
+      const poleH = 185;
+      const fw = 84;
+      const fh = 51;
+      const wave = Math.sin(t * 4.2) * 4.5;
+
+      ctx.save();
+      ctx.translate(fx, groundY);
+
+      // 旗座底座
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(-10, -8, 20, 8);
+
+      // 加高白色金屬旗桿
+      ctx.strokeStyle = "#f1f5f9";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(0, -poleH);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffd166";
+      ctx.beginPath();
+      ctx.arc(0, -poleH - 4, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 國旗背後柔和背光讓黑紅金在夜空超清楚
+      const fg = ctx.createRadialGradient(fw * 0.5, -poleH + fh * 0.5, 8, fw * 0.5, -poleH + fh * 0.5, 72);
+      fg.addColorStop(0, "rgba(255, 236, 179, 0.32)");
+      fg.addColorStop(1, "rgba(255, 236, 179, 0)");
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(fw * 0.5, -poleH + fh * 0.5, 72, 0, Math.PI * 2);
+      ctx.fill();
+
+      const colors = ["#111111", "#dd0000", "#ffce00"];
+      const stripeH = fh / 3;
+      for (let i = 0; i < 3; i++) {
+        const y0 = -poleH + 6 + i * stripeH;
+        ctx.fillStyle = colors[i];
+        ctx.beginPath();
+        ctx.moveTo(3, y0);
+        ctx.quadraticCurveTo(3 + fw * 0.5, y0 - wave, 3 + fw, y0 + wave * 0.6);
+        ctx.lineTo(3 + fw, y0 + stripeH + wave * 0.6);
+        ctx.quadraticCurveTo(3 + fw * 0.5, y0 + stripeH - wave, 3, y0 + stripeH);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(3, -poleH + 6, fw, fh);
+
+      ctx.restore();
+    }
+
+    // 超顯眼、獨立廣場位置的中華民國台灣國旗
+    function drawTaiwanFlag(fx, groundY, t) {
+      const poleH = 188;
+      const fw = 88;
+      const fh = 58;
+      const wave = Math.sin(t * 4.2 + 1.2) * 4.5;
+
+      ctx.save();
+      ctx.translate(fx, groundY);
+
+      // 旗座底座
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(-10, -8, 20, 8);
+
+      // 加高白色金屬旗桿
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(0, -poleH);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffd166";
+      ctx.beginPath();
+      ctx.arc(0, -poleH - 4, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 國旗背後暖金光暈
+      const fg = ctx.createRadialGradient(fw * 0.5, -poleH + fh * 0.5, 8, fw * 0.5, -poleH + fh * 0.5, 76);
+      fg.addColorStop(0, "rgba(255, 224, 140, 0.32)");
+      fg.addColorStop(1, "rgba(255, 224, 140, 0)");
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(fw * 0.5, -poleH + fh * 0.5, 76, 0, Math.PI * 2);
+      ctx.fill();
+
+      const topY = -poleH + 6;
+      // 滿地紅底
+      ctx.fillStyle = "#fe0000";
+      ctx.beginPath();
+      ctx.moveTo(3, topY);
+      ctx.quadraticCurveTo(3 + fw * 0.5, topY - wave, 3 + fw, topY + wave * 0.6);
+      ctx.lineTo(3 + fw, topY + fh + wave * 0.6);
+      ctx.quadraticCurveTo(3 + fw * 0.5, topY + fh - wave, 3, topY + fh);
+      ctx.closePath();
+      ctx.fill();
+
+      // 左上角青天
+      const cantonW = fw * 0.5;
+      const cantonH = fh * 0.5;
+      ctx.fillStyle = "#000095";
+      ctx.fillRect(3, topY, cantonW, cantonH);
+
+      // 白日與十二道光芒
+      const sx = 3 + cantonW * 0.5;
+      const sy = topY + cantonH * 0.5;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      for (let i = 0; i < 24; i++) {
+        const r = i % 2 === 0 ? 10.5 : 5.2;
+        const ang = (i * Math.PI) / 12;
+        const px = sx + Math.cos(ang) * r;
+        const py = sy + Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#000095";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 6.0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 4.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(3, topY, fw, fh);
+
+      ctx.restore();
+    }
+
+    // 德國場景（國旗在左側獨立開闊廣場，絕不與教堂或聖誕樹重疊）
+    function drawGermanyScene(offsetX, groundY, t) {
+      ctx.save();
+      ctx.translate(offsetX, 0);
+
+      // 遠景連綿雪山
+      ctx.fillStyle = "#101d36";
+      ctx.beginPath();
+      ctx.moveTo(-40, groundY);
+      ctx.lineTo(W * 0.12, groundY - 235);
+      ctx.lineTo(W * 0.28, groundY - 140);
+      ctx.lineTo(W * 0.48, groundY - 265);
+      ctx.lineTo(W * 0.70, groundY - 155);
+      ctx.lineTo(W * 0.92, groundY - 245);
+      ctx.lineTo(W * 1.15, groundY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 德國大教堂（雙尖塔）
+      const chX = W * 0.08;
+      ctx.fillStyle = "#162238";
+      ctx.fillRect(chX, groundY - 210, 92, 210);
+      ctx.beginPath();
+      ctx.moveTo(chX - 4, groundY - 210);
+      ctx.lineTo(chX + 21, groundY - 305);
+      ctx.lineTo(chX + 46, groundY - 210);
+      ctx.moveTo(chX + 46, groundY - 210);
+      ctx.lineTo(chX + 71, groundY - 305);
+      ctx.lineTo(chX + 96, groundY - 210);
+      ctx.fill();
+      ctx.fillStyle = "#ffd166";
+      ctx.beginPath();
+      ctx.arc(chX + 46, groundY - 155, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 德國半木造斜屋頂建築（全部往右排開，空出 W*0.21 ~ W*0.35 給國旗）
+      const houses = [
+        { x: W * 0.37, w: 96, h: 140, roof: 48, wall: "#4a3525", chimney: true },
+        { x: W * 0.50, w: 90, h: 126, roof: 44, wall: "#2f3e46", chimney: false },
+        { x: W * 0.79, w: 102, h: 144, roof: 50, wall: "#3d2c2e", chimney: true }
+      ];
+
+      houses.forEach((h) => {
+        const topY = groundY - h.h;
+        ctx.fillStyle = h.wall;
+        ctx.fillRect(h.x, topY, h.w, h.h);
+
+        if (h.chimney) {
+          const cx = h.x + h.w * 0.72;
+          const cy = topY - h.roof * 0.55 - 16;
+          ctx.fillStyle = "#2b1d1a";
+          ctx.fillRect(cx, cy, 12, 20);
+          for (let s = 0; s < 3; s++) {
+            const puffY = cy - 8 - ((t * 18 + s * 14) % 36);
+            const puffX = cx + 6 + Math.sin(t * 2 + s) * 6;
+            ctx.fillStyle = `rgba(225, 235, 248, ${0.35 - ((puffY - cy + 44) / 120) * 0.2})`;
+            ctx.beginPath();
+            ctx.arc(puffX, puffY, 4 + s * 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.strokeStyle = "#1a1412";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(h.x + 2, topY + 2, h.w - 4, h.h - 2);
+        ctx.beginPath();
+        ctx.moveTo(h.x, topY + h.h * 0.5);
+        ctx.lineTo(h.x + h.w, topY + h.h * 0.5);
+        ctx.moveTo(h.x, topY);
+        ctx.lineTo(h.x + h.w * 0.5, topY + h.h * 0.5);
+        ctx.lineTo(h.x + h.w, topY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#1b263b";
+        ctx.beginPath();
+        ctx.moveTo(h.x - 6, topY);
+        ctx.lineTo(h.x + h.w / 2, topY - h.roof);
+        ctx.lineTo(h.x + h.w + 6, topY);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#f0f7ff";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(h.x - 6, topY);
+        ctx.lineTo(h.x + h.w / 2, topY - h.roof);
+        ctx.lineTo(h.x + h.w + 6, topY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffd166";
+        ctx.fillRect(h.x + 18, topY + 22, 16, 20);
+        ctx.fillRect(h.x + h.w - 34, topY + 22, 16, 20);
+        ctx.fillRect(h.x + 18, topY + 74, 16, 20);
+        ctx.fillRect(h.x + h.w - 34, topY + 74, 16, 20);
+      });
+
+      // 德國聖誕市集小木屋攤位
+      const boothX = W * 0.92;
+      ctx.fillStyle = "#5c3317";
+      ctx.fillRect(boothX, groundY - 58, 92, 58);
+      ctx.fillStyle = "#c1121f";
+      ctx.beginPath();
+      ctx.moveTo(boothX - 8, groundY - 58);
+      ctx.lineTo(boothX + 46, groundY - 84);
+      ctx.lineTo(boothX + 100, groundY - 58);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ffe8a3";
+      ctx.fillRect(boothX + 12, groundY - 44, 68, 24);
+
+      // 獨立廣場上的大型德國國旗（無任何建築重疊）
+      drawGermanFlag(W * 0.23, groundY, t);
+
+      // 德國聖誕市集大型聖誕樹
+      drawRichChristmasTree(W * 0.68, groundY, 1.0, t, true);
+
+      // 德國雪白厚積雪地面
+      ctx.fillStyle = "#e6f0fa";
+      ctx.fillRect(-W * 0.1, groundY, W * 1.25, H - groundY);
+
+      ctx.restore();
+    }
+
+    // 台灣場景（國旗插在台北 101 右側獨立開闊位置，完全不與樹或房屋重疊）
+    function drawTaiwanScene(offsetX, groundY, t) {
+      ctx.save();
+      ctx.translate(offsetX, 0);
+
+      // 遠景台灣山脈輪廓
+      ctx.fillStyle = "#1b2440";
+      ctx.beginPath();
+      ctx.moveTo(-40, groundY);
+      ctx.lineTo(W * 0.18, groundY - 165);
+      ctx.lineTo(W * 0.42, groundY - 110);
+      ctx.lineTo(W * 0.68, groundY - 185);
+      ctx.lineTo(W * 0.95, groundY - 120);
+      ctx.lineTo(W * 1.2, groundY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 祈福天燈緩緩升空
+      lanterns.forEach((ln) => {
+        const lx = W * ln.xRatio + Math.sin(t * 1.3 + ln.phase) * 14;
+        const ly = groundY - 140 - ((t * 22 * ln.speed + ln.yOffset) % (groundY - 160));
+        const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, 22);
+        lg.addColorStop(0, "rgba(255, 190, 90, 0.95)");
+        lg.addColorStop(0.5, "rgba(255, 95, 55, 0.45)");
+        lg.addColorStop(1, "rgba(255, 95, 55, 0)");
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ff7b39";
+        ctx.beginPath();
+        ctx.moveTo(lx - 6, ly - 8);
+        ctx.lineTo(lx + 6, ly - 8);
+        ctx.lineTo(lx + 4, ly + 7);
+        ctx.lineTo(lx - 4, ly + 7);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // 台北 101 大樓（左側）
+      const t101X = W * 0.13;
+      const baseW = 54;
+      ctx.fillStyle = "#16324f";
+      ctx.fillRect(t101X - baseW / 2, groundY - 70, baseW, 70);
+
+      for (let seg = 0; seg < 7; seg++) {
+        const segBottom = groundY - 70 - seg * 32;
+        const segTop = segBottom - 32;
+        const wBot = 36 - seg * 1.2;
+        const wTop = 44 - seg * 1.2;
+        ctx.fillStyle = seg % 2 === 0 ? "#1d4e68" : "#245d7a";
+        ctx.beginPath();
+        ctx.moveTo(t101X - wBot / 2, segBottom);
+        ctx.lineTo(t101X - wTop / 2, segTop);
+        ctx.lineTo(t101X + wTop / 2, segTop);
+        ctx.lineTo(t101X + wBot / 2, segBottom);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#ffd166";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(t101X - wTop / 2, segTop);
+        ctx.lineTo(t101X + wTop / 2, segTop);
+        ctx.stroke();
+      }
+      const spireBaseY = groundY - 70 - 7 * 32;
+      ctx.strokeStyle = "#90e0ef";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(t101X, spireBaseY);
+      ctx.lineTo(t101X, spireBaseY - 48);
+      ctx.stroke();
+
+      // 獨立開闊廣場上的大型中華民國台灣國旗（W * 0.21，絕不與任何建築或聖誕樹重疊）
+      drawTaiwanFlag(W * 0.21, groundY, t);
+
+      // 台灣紅磚老街騎樓建築（往中段安排，留出右側給情侶與大聖誕樹）
+      const shops = [
+        { x: W * 0.34, w: 108, h: 120, color: "#7f2d24" },
+        { x: W * 0.47, w: 114, h: 132, color: "#8c382b" },
+        { x: W * 0.89, w: 118, h: 122, color: "#6e2922" }
+      ];
+      shops.forEach((s) => {
+        const topY = groundY - s.h;
+        ctx.fillStyle = s.color;
+        ctx.fillRect(s.x, topY, s.w, s.h);
+
+        ctx.fillStyle = "#b54b3a";
+        ctx.fillRect(s.x - 4, topY - 12, s.w + 8, 14);
+
+        ctx.fillStyle = "#ffd166";
+        ctx.fillRect(s.x + 18, topY + 20, 20, 24);
+        ctx.fillRect(s.x + s.w - 38, topY + 20, 20, 24);
+
+        ctx.fillStyle = "#ffdd88";
+        ctx.fillRect(s.x + 12, groundY - 46, s.w - 24, 46);
+
+        for (let lx = s.x + 14; lx <= s.x + s.w - 14; lx += 24) {
+          const swing = Math.sin(t * 3 + lx) * 2;
+          ctx.fillStyle = "#e63946";
+          ctx.beginPath();
+          ctx.ellipse(lx + swing, topY + 56, 7, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffd166";
+          ctx.fillRect(lx - 3 + swing, topY + 46, 6, 2);
+          ctx.fillRect(lx - 3 + swing, topY + 64, 6, 2);
+        }
+      });
+
+      // 台灣椰子樹
+      [W * 0.05, W * 0.60].forEach((px) => {
+        ctx.strokeStyle = "#4a3525";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(px, groundY);
+        ctx.quadraticCurveTo(px + 8, groundY - 55, px + 3, groundY - 105);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#2d6a4f";
+        ctx.lineWidth = 3.5;
+        for (let a = -2.4; a <= 0.6; a += 0.6) {
+          ctx.beginPath();
+          ctx.moveTo(px + 3, groundY - 105);
+          ctx.quadraticCurveTo(
+            px + 3 + Math.cos(a) * 24,
+            groundY - 118,
+            px + 3 + Math.cos(a) * 42,
+            groundY - 96
+          );
+          ctx.stroke();
+        }
+      });
+
+      // 台灣街景大聖誕樹（在右側，與國旗及情侶各自獨立不重疊）
+      drawRichChristmasTree(W * 0.78, groundY, 1.02, t, false);
+
+      // 台灣溫暖街道地面
+      ctx.fillStyle = "#333d4d";
+      ctx.fillRect(-W * 0.15, groundY, W * 1.35, H - groundY);
+      ctx.strokeStyle = "rgba(255, 214, 102, 0.45)";
+      ctx.setLineDash([22, 18]);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY + (H - groundY) * 0.45);
+      ctx.lineTo(W, groundY + (H - groundY) * 0.45);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.restore();
+    }
+
+    function drawCouple(offsetX, t, groundY) {
+      ctx.save();
+      ctx.translate(offsetX + W * 0.65, groundY);
+      ctx.scale(1.65, 1.65);
+
+      const sway = Math.sin(t * 2.2) * 2.2;
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
+      ctx.beginPath(); ctx.ellipse(14, 1, 26, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = "#1d2d44"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-4, -17); ctx.lineTo(-5, -2);
+      ctx.moveTo(4, -17); ctx.lineTo(5, -2); ctx.stroke();
+
+      ctx.fillStyle = "#2b4c7e";
+      ctx.beginPath(); ctx.moveTo(-10, -39); ctx.lineTo(10, -39); ctx.lineTo(11, -16); ctx.lineTo(-11, -16); ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = "#f4a261";
+      ctx.fillRect(-9, -40, 18, 4.5);
+      ctx.fillRect(3, -36, 4.5, 8);
+
+      ctx.fillStyle = "#ffcdb2";
+      ctx.beginPath(); ctx.arc(0, -48, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#222";
+      ctx.beginPath(); ctx.arc(-2.5, -49, 1.2, 0, Math.PI * 2); ctx.arc(3, -49, 1.2, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#e63946";
+      ctx.beginPath(); ctx.arc(0, -51, 7.8, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(0, -59, 2.6, 0, Math.PI * 2); ctx.fill();
+
+      const fx = 24;
+      ctx.strokeStyle = "#3d2c2e"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-3, -16); ctx.lineTo(-4, -2);
+      ctx.moveTo(3, -16); ctx.lineTo(4, -2); ctx.stroke();
+
+      ctx.fillStyle = "#c9184a";
+      ctx.beginPath(); ctx.moveTo(-8, -37); ctx.lineTo(8, -37); ctx.lineTo(12, -15); ctx.lineTo(-12, -15); ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = "#fff0f3";
+      ctx.fillRect(-8, -38, 16, 4);
+
+      ctx.fillStyle = "#5c3724";
+      ctx.beginPath(); ctx.arc(fx, -45, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(fx - 8, -45, 4.5, 12);
+
+      ctx.fillStyle = "#ffcdb2";
+      ctx.beginPath(); ctx.arc(fx + 0.5, -45.5, 6.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#222";
+      ctx.beginPath(); ctx.arc(fx - 1.5, -46, 1.1, 0, Math.PI * 2); ctx.arc(fx + 3.5, -46, 1.1, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#f8f9fa";
+      ctx.beginPath(); ctx.arc(fx, -48.5, 7, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.arc(fx, -55.5, 2.4, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = "#ffcdb2"; ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(9, -29);
+      ctx.quadraticCurveTo(12, -26 + sway * 0.4, fx - 8, -28);
+      ctx.stroke();
+
+      const hy = -68 - ((t * 14) % 12);
+      ctx.fillStyle = "#ff5d8f";
+      ctx.beginPath();
+      ctx.arc(11, hy, 3, 0, Math.PI * 2);
+      ctx.arc(15, hy, 3, 0, Math.PI * 2);
+      ctx.lineTo(13, hy + 5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawSleigh(t, sx, sy) {
+      if (Math.random() < 0.7) {
+        sleighTrail.push({
+          x: sx - 45,
+          y: sy + 6 + (Math.random() - 0.5) * 12,
+          life: 1.0,
+          r: 2 + Math.random() * 2.5
+        });
+      }
+      for (let i = sleighTrail.length - 1; i >= 0; i--) {
+        const p = sleighTrail[i];
+        p.x -= 1.2;
+        p.y += 0.25;
+        p.life -= 0.025;
+        if (p.life <= 0) { sleighTrail.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(255, 224, 120, ${p.life * 0.9})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(1.75, 1.75);
+
+      ctx.strokeStyle = "rgba(255, 220, 120, 0.85)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(22, -4); ctx.lineTo(126, -7); ctx.stroke();
+
+      [82, 124].forEach((dx, idx) => {
+        const gallop = Math.sin(t * 10 + idx * 1.4) * 4;
+        ctx.save();
+        ctx.translate(dx, -5 + gallop * 0.35);
+
+        ctx.fillStyle = "#8d5524";
+        ctx.beginPath(); ctx.ellipse(0, 0, 13, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(12, -7, 5.8, 4.8, -0.3, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = "#e6ccb2"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(11, -11); ctx.lineTo(9, -18); ctx.moveTo(10, -15); ctx.lineTo(14, -17); ctx.stroke();
+
+        ctx.strokeStyle = "#6f3f18"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-7, 4); ctx.lineTo(-11 - gallop, 13); ctx.moveTo(7, 4); ctx.lineTo(11 + gallop, 13); ctx.stroke();
+
+        if (idx === 1) {
+          ctx.fillStyle = "#ff2a2a";
+          ctx.shadowColor = "#ff3b3b";
+          ctx.shadowBlur = 8;
+          ctx.beginPath(); ctx.arc(17.5, -7, 3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      ctx.fillStyle = "#7f4f24";
+      ctx.beginPath(); ctx.arc(-15, -7, 10.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#d62828";
+      ctx.beginPath(); ctx.arc(4, -8, 11.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-2, -16, 12, 3.5);
+
+      const hx = 5, hy = -23, hr = 10.5;
+      ctx.fillStyle = "#ffcdb2";
+      ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#222222";
+      ctx.beginPath();
+      ctx.arc(hx - 3, hy - 2.5, 1.3, 0, Math.PI * 2);
+      ctx.arc(hx + 3.5, hy - 2.5, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#e63946";
+      ctx.beginPath(); ctx.arc(hx + 0.5, hy + 0.5, 2, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(hx, hy + 3.5, 9, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.fill();
+
+      ctx.fillStyle = "#d62828";
+      ctx.beginPath();
+      ctx.moveTo(hx - 10, hy - 7);
+      ctx.lineTo(hx + 11, hy - 7);
+      ctx.lineTo(hx - 3, hy - 20);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(hx - 10.5, hy - 9, 21.5, 3.5);
+      ctx.beginPath(); ctx.arc(hx - 3, hy - 20, 3.2, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#b5172c";
+      ctx.beginPath();
+      ctx.moveTo(-27, -5);
+      ctx.lineTo(23, -5);
+      ctx.quadraticCurveTo(31, 4, 19, 8);
+      ctx.lineTo(-23, 8);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-30, 12); ctx.lineTo(25, 12); ctx.quadraticCurveTo(35, 12, 34, 4); ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function loop(ms) {
+      const t = ms * 0.001;
+      const groundY = H * 0.85;
+
+      if (started) {
+        journey += 0.0011;
+        if (journey > 1.38) journey = 0;
+      }
+
+      const p = Math.min(1, journey);
+
+      const skyTop = lerpColor([5, 10, 24], [14, 18, 44], p);
+      const skyBot = lerpColor([26, 48, 84], [74, 42, 68], p);
+      const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+      sky.addColorStop(0, skyTop);
+      sky.addColorStop(1, skyBot);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      for (const s of stars) {
+        const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.2 + s.phase));
+        ctx.fillStyle = `rgba(255, 250, 230, ${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const moonX = W * 0.14;
+      const moonY = H * 0.15;
+      const mg = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 85);
+      mg.addColorStop(0, "rgba(255, 250, 225, 0.95)");
+      mg.addColorStop(0.35, "rgba(255, 236, 179, 0.25)");
+      mg.addColorStop(1, "rgba(255, 236, 179, 0)");
+      ctx.fillStyle = mg;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 85, 0, Math.PI * 2);
+      ctx.fill();
+
+      const germanyOffsetX = -p * W * 1.15;
+      const taiwanOffsetX = (1 - p) * W * 1.15;
+
+      drawGermanyScene(germanyOffsetX, groundY, t);
+      drawTaiwanScene(taiwanOffsetX, groundY, t);
+      drawCouple(taiwanOffsetX, t, groundY);
+
+      if (p > 0.2 && p < 0.8) {
+        const cloudAlpha = Math.sin(((p - 0.2) / 0.6) * Math.PI) * 0.28;
+        ctx.fillStyle = `rgba(220, 232, 255, ${cloudAlpha})`;
+        for (let i = 0; i < 6; i++) {
+          const cx = ((W * 1.2 - p * W * 1.4) + i * 190) % (W + 200) - 100;
+          ctx.beginPath();
+          ctx.arc(cx, groundY - 40 - (i % 3) * 28, 70, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const sx = lerp(W * 0.16, W * 0.44, p) + Math.sin(t * 1.5) * 18;
+      const sy = H * 0.23 + Math.sin(t * 2.2) * 12;
+      drawSleigh(t, sx, sy);
+
+      // 德國下雪，抵達台灣前完全停止
+      const snowAmount = Math.max(0, 1 - p / 0.72);
+      if (snowAmount > 0) {
+        const visibleFlakes = Math.floor(flakes.length * snowAmount);
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * snowAmount})`;
+        for (let i = 0; i < visibleFlakes; i++) {
+          const f = flakes[i];
+          f.y += f.vy;
+          f.x += Math.sin(t + f.phase) * 0.5 - 0.8;
+          if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+          if (f.x < -10) f.x = W + 10;
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      if (p >= 0.92) {
+        giftToast.classList.add("arrived");
+      } else {
+        giftToast.classList.remove("arrived");
+      }
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // --- 刮刮樂塗層 ---
+    let scratching = false;
+    let revealedDone = false;
+
+    function initScratchLayer() {
+      const rect = scratchCanvas.getBoundingClientRect();
+      const sw = Math.max(260, Math.floor(rect.width || 340));
+      const sh = Math.max(110, Math.floor(rect.height || 124));
+      scratchCanvas.width = sw;
+      scratchCanvas.height = sh;
+      revealedDone = false;
+      scratchHint.textContent = "用手指或滑鼠刮開銀色塗層看看禮物是什麼！";
+
+      sctx.globalCompositeOperation = "source-over";
+      const grad = sctx.createLinearGradient(0, 0, sw, sh);
+      grad.addColorStop(0, "#d8dee9");
+      grad.addColorStop(0.5, "#f1f5f9");
+      grad.addColorStop(1, "#cbd5e1");
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, sw, sh);
+
+      sctx.fillStyle = "#475569";
+      sctx.font = "bold 15px sans-serif";
+      sctx.textAlign = "center";
+      sctx.textBaseline = "middle";
+      sctx.fillText("✦ 刮開這裡兌換驚喜禮物 ✦", sw / 2, sh / 2);
+    }
+
+    function checkScratchProgress() {
+      if (revealedDone) return;
+      const imgData = sctx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
+      let transparentPixels = 0;
+      const totalPixels = imgData.length / 4;
+      for (let i = 3; i < imgData.length; i += 16) {
+        if (imgData[i] < 60) transparentPixels += 4;
+      }
+      if (transparentPixels / totalPixels > 0.42) {
+        revealedDone = true;
+        sctx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+        scratchHint.textContent = "🎉 禮物揭曉！等我回台灣一起去台南玩！";
+      }
+    }
+
+    function scratchAt(clientX, clientY) {
+      const rect = scratchCanvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      sctx.globalCompositeOperation = "destination-out";
+      sctx.beginPath();
+      sctx.arc(x, y, 18, 0, Math.PI * 2);
+      sctx.fill();
+      checkScratchProgress();
+    }
+
+    scratchCanvas.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      scratching = true;
+      scratchAt(e.clientX, e.clientY);
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!scratching) return;
+      scratchAt(e.clientX, e.clientY);
+    });
+    window.addEventListener("pointerup", () => {
+      scratching = false;
+    });
+
+    revealAllBtn.addEventListener("click", () => {
+      revealedDone = true;
+      sctx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+      scratchHint.textContent = "🎉 禮物揭曉！等我回台灣一起去台南玩！";
+    });
+
+    giftToast.addEventListener("click", (e) => {
+      e.stopPropagation();
+      voucherModal.classList.add("open");
+      requestAnimationFrame(initScratchLayer);
+    });
+    closeModalBtn.addEventListener("click", () => voucherModal.classList.remove("open"));
+    claimBtn.addEventListener("click", () => {
+      claimBtn.textContent = "已收下兌換券 ♥";
+      setTimeout(() => {
+        claimBtn.textContent = "收下兌換券 ♥";
+        voucherModal.classList.remove("open");
+      }, 850);
+    });
+
+    // --- 音樂自動播放與開關 ---
+    const FREQ = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, REST: 0 };
+    const SONG = [
+      ["E4", 0.28], ["E4", 0.28], ["E4", 0.56],
+      ["E4", 0.28], ["E4", 0.28], ["E4", 0.56],
+      ["E4", 0.28], ["G4", 0.28], ["C4", 0.42], ["D4", 0.14], ["E4", 1.1],
+      ["F4", 0.28], ["F4", 0.28], ["F4", 0.42], ["F4", 0.14],
+      ["F4", 0.28], ["E4", 0.28], ["E4", 0.28], ["E4", 0.28],
+      ["G4", 0.28], ["G4", 0.28], ["F4", 0.28], ["D4", 0.28], ["C4", 1.0]
+    ];
+    let audioCtx = null, playing = false, timer = null, idx = 0;
+
+    function tickSong() {
+      if (!playing) return;
+      const [n, d] = SONG[idx % SONG.length];
+      idx++;
+      if (FREQ[n] > 0 && audioCtx) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = FREQ[n];
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d * 0.9);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + d);
+      }
+      timer = setTimeout(tickSong, d * 1000);
+    }
+
+    async function startMusic() {
+      if (!audioCtx) audioCtx = new (AudioContext || webkitAudioContext)();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      if (!playing) {
+        playing = true;
+        audioBtn.textContent = "❚❚ 暫停音樂";
+        tickSong();
+      }
+    }
+
+    // 點擊封面按鈕後：淡出封面、啟動動畫、自動播放音樂
+    startBtn.addEventListener("click", async () => {
+      introOverlay.classList.add("hidden");
+      started = true;
+      journey = 0;
+      await startMusic();
+    });
+
+    audioBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (!audioCtx) audioCtx = new (AudioContext || webkitAudioContext)();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      playing = !playing;
+      audioBtn.textContent = playing ? "❚❚ 暫停音樂" : "♪ 播放音樂";
+      if (playing) tickSong(); else clearTimeout(timer);
+    });
+  </script>
+</body>
+</html>
